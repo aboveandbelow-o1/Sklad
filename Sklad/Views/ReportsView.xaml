@@ -1,0 +1,80 @@
+<UserControl x:Class="sklad.Views.ReportsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{DynamicResource PanelBrush}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Text="Звіти" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,12"/>
+
+        <!-- report settings -->
+        <Border Grid.Row="1" Padding="12" Margin="0,0,0,12" Background="White"
+                BorderBrush="{DynamicResource BorderBrushLight}" BorderThickness="1" CornerRadius="9">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="Вид звіту:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <ComboBox ItemsSource="{Binding ReportOptions}" DisplayMemberPath="Name"
+                              SelectedItem="{Binding SelectedOption}" Width="340" MinHeight="30"/>
+                    <StackPanel Orientation="Horizontal" Margin="16,0,0,0"
+                                Visibility="{Binding NeedsPeriod, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="з:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <DatePicker SelectedDate="{Binding DateFrom, Mode=TwoWay}" Width="130"/>
+                        <TextBlock Text="по:" VerticalAlignment="Center" Margin="12,0,8,0"/>
+                        <DatePicker SelectedDate="{Binding DateTo, Mode=TwoWay}" Width="130"/>
+                    </StackPanel>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                    <Button Content="Сформувати" Command="{Binding BuildCommand}" MinWidth="120"/>
+                    <Button Content="Зберегти у Word (DOCX)" Command="{Binding ExportDocxCommand}"
+                            Style="{StaticResource SecondaryButton}"
+                            Visibility="{Binding CanExport, Converter={StaticResource BoolToVis}}"/>
+                    <Button Content="Зберегти у PDF" Command="{Binding ExportPdfCommand}"
+                            Style="{StaticResource SecondaryButton}" Margin="0"
+                            Visibility="{Binding CanExport, Converter={StaticResource BoolToVis}}"
+                            ToolTip="У вікні друку оберіть принтер «Microsoft Print to PDF»"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <TextBlock Grid.Row="2" Text="{Binding ReportTitle}" FontSize="15" FontWeight="SemiBold"
+                   TextWrapping="Wrap" Margin="0,0,0,8"/>
+
+        <!-- preview, columns are generated from DataTable -->
+        <Border Grid.Row="3" Background="White" BorderBrush="{DynamicResource BorderBrushLight}"
+                BorderThickness="1" CornerRadius="9">
+            <Grid>
+                <DataGrid ItemsSource="{Binding PreviewTable}" AutoGenerateColumns="True" BorderThickness="0"
+                          ColumnWidth="Auto" Visibility="{Binding HasReport, Converter={StaticResource BoolToVis}}"/>
+                <TextBlock Text="Оберіть вид звіту й натисніть «Сформувати»." Foreground="Gray" FontSize="15"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding HasReport}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="4" Padding="12" Margin="0,12,0,0" Background="White"
+                BorderBrush="{DynamicResource BorderBrushLight}" BorderThickness="1" CornerRadius="9">
+            <StackPanel>
+                <TextBlock Text="{Binding SummaryText}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                <TextBlock Text="{Binding StatusText}" Foreground="{StaticResource SuccessBrush}" TextWrapping="Wrap"
+                           Margin="0,6,0,0"/>
+                <TextBlock Text="PDF зберігається через вбудований у Windows принтер «Microsoft Print to PDF»."
+                           Foreground="{DynamicResource MutedTextBrush}" Margin="0,6,0,0"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

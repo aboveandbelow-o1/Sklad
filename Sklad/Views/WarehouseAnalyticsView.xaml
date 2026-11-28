@@ -1,0 +1,97 @@
+<UserControl x:Class="sklad.Views.WarehouseAnalyticsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{DynamicResource PanelBrush}">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="0,0,6,12">
+            <TextBlock Text="Статистика складу" FontSize="19" FontWeight="SemiBold"/>
+            <TextBlock Text="Поточні залишки товарів, без аналізу попиту та продажів."
+                       Foreground="Gray" Margin="0,4,0,12"/>
+
+            <UniformGrid Columns="3" Margin="0,0,0,12">
+                <Border Background="White" BorderBrush="{DynamicResource BorderBrushLight}" BorderThickness="1"
+                        CornerRadius="9" Padding="14" Margin="0,0,10,10">
+                    <StackPanel>
+                        <TextBlock Text="Найменувань товарів" Foreground="Gray"/>
+                        <TextBlock Text="{Binding ProductCount}" FontSize="23" FontWeight="SemiBold"/>
+                    </StackPanel>
+                </Border>
+                <Border Background="White" BorderBrush="{DynamicResource BorderBrushLight}" BorderThickness="1"
+                        CornerRadius="9" Padding="14" Margin="0,0,10,10">
+                    <StackPanel>
+                        <TextBlock Text="Одиниць на складі" Foreground="Gray"/>
+                        <TextBlock Text="{Binding UnitCount}" FontSize="23" FontWeight="SemiBold"/>
+                    </StackPanel>
+                </Border>
+                <Border Background="White" BorderBrush="{DynamicResource BorderBrushLight}" BorderThickness="1"
+                        CornerRadius="9" Padding="14" Margin="0,0,10,10">
+                    <StackPanel>
+                        <TextBlock Text="Вартість залишків за цінами каталогу" Foreground="Gray"
+                                   TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding CatalogValue, StringFormat={}{0:N2} грн}"
+                                   FontSize="23" FontWeight="SemiBold"/>
+                    </StackPanel>
+                </Border>
+                <Border Background="White" BorderBrush="{DynamicResource BorderBrushLight}" BorderThickness="1"
+                        CornerRadius="9" Padding="14" Margin="0,0,10,10">
+                    <StackPanel>
+                        <TextBlock Text="Категорій" Foreground="Gray"/>
+                        <TextBlock Text="{Binding CategoryCount}" FontSize="23" FontWeight="SemiBold"/>
+                    </StackPanel>
+                </Border>
+                <Border Background="White" BorderBrush="{DynamicResource BorderBrushLight}" BorderThickness="1"
+                        CornerRadius="9" Padding="14" Margin="0,0,10,10">
+                    <StackPanel>
+                        <TextBlock Text="Немає в наявності" Foreground="Gray"/>
+                        <TextBlock Text="{Binding OutOfStockCount}" FontSize="23" FontWeight="SemiBold"/>
+                    </StackPanel>
+                </Border>
+                <Border Background="White" BorderBrush="{DynamicResource BorderBrushLight}" BorderThickness="1"
+                        CornerRadius="9" Padding="14" Margin="0,0,10,10">
+                    <StackPanel>
+                        <TextBlock Text="Малий залишок (1–10 шт.)" Foreground="Gray"/>
+                        <TextBlock Text="{Binding LowStockCount}" FontSize="23" FontWeight="SemiBold"/>
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                <TextBlock Text="Нових найменувань за останні 30 днів: " Foreground="Gray"/>
+                <TextBlock Text="{Binding AddedLast30Days}" FontWeight="SemiBold"/>
+                <TextBlock Text="  (тільки записи з відомою датою)" Foreground="Gray"/>
+            </StackPanel>
+
+            <TextBlock Text="Статистика за категоріями" FontSize="16" FontWeight="SemiBold"
+                       Margin="0,0,0,8"/>
+            <DataGrid ItemsSource="{Binding Categories}" IsReadOnly="True"
+                      CanUserAddRows="False" CanUserDeleteRows="False" AutoGenerateColumns="False"
+                      Height="195" Margin="0,0,0,12">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Категорія" Binding="{Binding CategoryName}" Width="2*" MinWidth="160"/>
+                    <DataGridTextColumn Header="Найменувань" Binding="{Binding ProductCount}" Width="*" MinWidth="100"/>
+                    <DataGridTextColumn Header="Одиниць" Binding="{Binding UnitCount}" Width="*" MinWidth="90"/>
+                    <DataGridTextColumn Header="Вартість за цінами каталогу, грн"
+                                        Binding="{Binding CatalogValue, StringFormat={}{0:N2}}"
+                                        Width="2*" MinWidth="180"/>
+                </DataGrid.Columns>
+            </DataGrid>
+
+            <TextBlock Text="Товари з малими або нульовими залишками"
+                       FontSize="16" FontWeight="SemiBold" Margin="0,0,0,8"/>
+            <DataGrid ItemsSource="{Binding LowStockProducts}" IsReadOnly="True"
+                      CanUserAddRows="False" CanUserDeleteRows="False" AutoGenerateColumns="False"
+                      Height="190">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Артикул" Binding="{Binding Article}" Width="*" MinWidth="90"/>
+                    <DataGridTextColumn Header="Назва" Binding="{Binding Name}" Width="2*" MinWidth="160"/>
+                    <DataGridTextColumn Header="Категорія" Binding="{Binding CategoryName}" Width="2*" MinWidth="130"/>
+                    <DataGridTextColumn Header="Залишок, шт." Binding="{Binding Quantity}" Width="*" MinWidth="100"/>
+                </DataGrid.Columns>
+            </DataGrid>
+            <TextBlock Text="Оновлено при відкритті розділу. Нульовий залишок показано окремо від малого."
+                       Foreground="Gray" Margin="0,8,0,0"/>
+            <TextBlock Text="Термін зберігання товару — довідкова характеристика; придатність партій обліковується окремо."
+                       Foreground="Gray" TextWrapping="Wrap" Margin="0,3,0,0"/>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

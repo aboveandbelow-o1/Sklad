@@ -1,0 +1,78 @@
+<UserControl x:Class="sklad.Views.CounterpartyView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{DynamicResource PanelBrush}">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- list with search -->
+        <Grid Grid.Column="0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <TextBlock Grid.Row="0" Text="Довідник контрагентів" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,12"/>
+
+            <Border Grid.Row="1" Padding="12" Margin="0,0,0,12" Background="White"
+                    BorderBrush="{DynamicResource BorderBrushLight}" BorderThickness="1" CornerRadius="9">
+                <DockPanel>
+                    <TextBlock Text="Пошук:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="Назва, код ЄДРПОУ/ІПН або телефон"/>
+                </DockPanel>
+            </Border>
+
+            <Border Grid.Row="2" Background="White" BorderBrush="{DynamicResource BorderBrushLight}"
+                    BorderThickness="1" CornerRadius="9">
+                <DataGrid ItemsSource="{Binding ItemsView}" SelectedItem="{Binding Selected, Mode=TwoWay}" BorderThickness="0">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Код" Binding="{Binding Code}" Width="110"/>
+                        <DataGridTextColumn Header="Назва" Binding="{Binding Name}" Width="2*" MinWidth="160"/>
+                        <DataGridTextColumn Header="Телефон" Binding="{Binding Phone}" Width="150"/>
+                        <DataGridTextColumn Header="Адреса" Binding="{Binding Address}" Width="2*" MinWidth="150"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+
+            <DockPanel Grid.Row="3" Margin="0,10,0,0">
+                <TextBlock DockPanel.Dock="Right" Text="{Binding StatusText}" Foreground="{StaticResource SuccessBrush}"/>
+                <TextBlock Text="{Binding CountText}" Foreground="Gray"/>
+            </DockPanel>
+        </Grid>
+
+        <!-- edit form, admin only -->
+        <Border Grid.Column="1" Width="288" Margin="14,0,0,0" Padding="16" VerticalAlignment="Top"
+                Background="White" BorderBrush="{DynamicResource BorderBrushLight}" BorderThickness="1" CornerRadius="9"
+                Visibility="{Binding CanEdit, Converter={StaticResource BoolToVis}}">
+            <StackPanel>
+                <TextBlock Text="{Binding FormTitle}" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,14"/>
+
+                <TextBlock Text="Код ЄДРПОУ / ІПН" Style="{StaticResource FieldLabel}"/>
+                <TextBox Text="{Binding Code, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding IsNewMode}"
+                         MaxLength="10" Margin="0,0,0,10"
+                         ToolTip="8 цифр для підприємства або 10 цифр для ФОП. Після створення не змінюється"/>
+
+                <TextBlock Text="Назва" Style="{StaticResource FieldLabel}"/>
+                <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="100" Margin="0,0,0,10"/>
+
+                <TextBlock Text="Телефон" Style="{StaticResource FieldLabel}"/>
+                <TextBox Text="{Binding Phone, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10"/>
+
+                <TextBlock Text="Адреса" Style="{StaticResource FieldLabel}"/>
+                <TextBox Text="{Binding Address, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap"
+                         MinHeight="50" Margin="0,0,0,16"/>
+
+                <Button Content="Зберегти" Command="{Binding SaveCommand}" Margin="0,0,0,8"/>
+                <Button Content="Новий контрагент" Command="{Binding NewCommand}"
+                        Style="{StaticResource SecondaryButton}" Margin="0,0,0,8"/>
+                <Button Content="Видалити" Command="{Binding DeleteCommand}" Style="{StaticResource DangerButton}" Margin="0"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

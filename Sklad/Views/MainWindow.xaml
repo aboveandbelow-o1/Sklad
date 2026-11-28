@@ -1,0 +1,115 @@
+<Window x:Class="sklad.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:sklad.ViewModels"
+        xmlns:views="clr-namespace:sklad.Views"
+        Title="Склад — робочий простір" Width="1380" Height="790"
+        MinWidth="1130" MinHeight="630" WindowStartupLocation="CenterScreen"
+        FontFamily="Segoe UI" FontSize="13" Background="{DynamicResource PanelBrush}">
+    <Window.Resources>
+        <!-- Навігація залишилася на тих самих ViewModel. -->
+        <DataTemplate DataType="{x:Type vm:ProductCatalogViewModel}">
+            <views:ProductCatalogView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:WarehouseAnalyticsViewModel}">
+            <views:WarehouseAnalyticsView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:UserManagementViewModel}">
+            <views:UserManagementView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:AuditLogViewModel}">
+            <views:AuditLogView/>
+        </DataTemplate>
+        <!-- Розділи складських операцій (Теміров А. В.). -->
+        <DataTemplate DataType="{x:Type vm:InvoiceManagementViewModel}">
+            <views:InvoiceManagementView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:CounterpartyViewModel}">
+            <views:CounterpartyView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ReportsViewModel}">
+            <views:ReportsView/>
+        </DataTemplate>
+    </Window.Resources>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="208"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="74"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Постійна бічна навігація, без нових команд чи бібліотек. -->
+        <Border Grid.Column="0" Grid.RowSpan="2" Background="{DynamicResource SidebarBrush}">
+            <DockPanel Margin="16,25,16,22" LastChildFill="True">
+                <StackPanel DockPanel.Dock="Bottom">
+                    <!-- Перемикання палітри не впливає на товарні дані та журнал. -->
+                    <TextBlock Text="КОЛЬОРОВА ТЕМА" Foreground="{DynamicResource SidebarLabelBrush}"
+                               FontSize="10" FontWeight="SemiBold" Margin="8,0,0,7"/>
+                    <ComboBox ItemsSource="{Binding AvailableThemes}"
+                              SelectedItem="{Binding SelectedTheme, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                              Margin="0,0,0,8" MinHeight="32"
+                              ToolTip="Обрати кольори оформлення програми"/>
+                    <Border Height="1" Background="{DynamicResource SidebarRuleBrush}" Margin="0,10,0,15"/>
+                    <TextBlock Text="АКТИВНИЙ КОРИСТУВАЧ" Foreground="{DynamicResource SidebarHintBrush}"
+                               FontSize="10" FontWeight="SemiBold" Margin="8,0,0,7"/>
+                    <TextBlock Text="{Binding CurrentUserText}" Foreground="White"
+                               TextWrapping="Wrap" Margin="8,0,0,15"/>
+                    <Button Content="Вийти з системи" Command="{Binding LogoutCommand}"
+                            Style="{StaticResource SidebarExitButton}" Margin="0"/>
+                </StackPanel>
+
+                <!-- Прокрутка навігації, якщо вікно невисоке (додано разом із розділами складських операцій). -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel>
+                    <TextBlock Text="СКЛАД" Foreground="White" FontSize="27"
+                               FontWeight="Bold" Margin="8,0,0,3"/>
+                    <TextBlock Text="УПРАВЛІННЯ ЗАПАСАМИ" Foreground="{DynamicResource SidebarCaptionBrush}"
+                               FontSize="10" FontWeight="SemiBold" Margin="8,0,0,28"/>
+                    <TextBlock Text="НАВІГАЦІЯ" Foreground="{DynamicResource SidebarLabelBrush}"
+                               FontSize="10" FontWeight="SemiBold" Margin="8,0,0,12"/>
+                    <Button Content="Каталог товарів" Command="{Binding ShowCatalogCommand}"
+                            Style="{StaticResource SidebarNavButton}"/>
+                    <Button Content="Статистика складу" Command="{Binding ShowAnalyticsCommand}"
+                            Style="{StaticResource SidebarNavButton}"/>
+                    <Button Content="Накладні" Command="{Binding ShowInvoicesCommand}"
+                            Style="{StaticResource SidebarNavButton}"/>
+                    <Button Content="Контрагенти" Command="{Binding ShowCounterpartiesCommand}"
+                            Style="{StaticResource SidebarNavButton}"/>
+                    <Button Content="Звіти" Command="{Binding ShowReportsCommand}"
+                            Style="{StaticResource SidebarNavButton}"/>
+                    <Button Content="Користувачі" Command="{Binding ShowUsersCommand}"
+                            Style="{StaticResource SidebarNavButton}"
+                            Visibility="{Binding IsAdministrator, Converter={StaticResource BoolToVis}}"/>
+                    <Button Content="Журнал дій" Command="{Binding ShowLogsCommand}"
+                            Style="{StaticResource SidebarNavButton}"
+                            Visibility="{Binding IsAdministrator, Converter={StaticResource BoolToVis}}"/>
+                </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <Border Grid.Column="1" Grid.Row="0" Background="White"
+                BorderBrush="{DynamicResource BorderBrushLight}" BorderThickness="0,0,0,1">
+            <DockPanel Margin="24,0" LastChildFill="True">
+                <Border DockPanel.Dock="Right" Background="{DynamicResource HeaderBadgeBrush}" CornerRadius="16"
+                        Padding="14,8" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding CurrentUserText}" Foreground="{DynamicResource HeaderBadgeTextBrush}" FontWeight="SemiBold"/>
+                </Border>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="РОБОЧИЙ ПРОСТІР" Foreground="{DynamicResource WorkspaceHintBrush}"
+                               FontSize="10" FontWeight="Bold"/>
+                    <TextBlock Text="Облік і керування складом" Foreground="{DynamicResource HeadingBrush}"
+                               FontSize="18" FontWeight="SemiBold" Margin="0,2,0,0"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Border Grid.Row="1" Grid.Column="1" Padding="20,20,20,16"
+                Background="{DynamicResource PanelBrush}">
+            <ContentControl Content="{Binding CurrentView}"/>
+        </Border>
+    </Grid>
+</Window>

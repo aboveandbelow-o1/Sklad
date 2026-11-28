@@ -1,0 +1,154 @@
+<UserControl x:Class="sklad.Views.InvoiceManagementView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{DynamicResource PanelBrush}">
+    <UserControl.Resources>
+        <!-- status text color -->
+        <Style x:Key="StatusCellText" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding StatusDisplay}" Value="Чернетка">
+                    <Setter Property="Foreground" Value="#9A6B00"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding StatusDisplay}" Value="Проведена">
+                    <Setter Property="Foreground" Value="{StaticResource SuccessBrush}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding StatusDisplay}" Value="Скасована">
+                    <Setter Property="Foreground" Value="{StaticResource DangerBrush}"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- title and "new invoice" buttons -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,12">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal"
+                        Visibility="{Binding CanCreate, Converter={StaticResource BoolToVis}}">
+                <Button Content="+ Прибуткова накладна" Command="{Binding NewIncomingCommand}"
+                        ToolTip="Надходження товару на склад"/>
+                <Button Content="+ Видаткова накладна" Command="{Binding NewOutgoingCommand}"
+                        Style="{StaticResource SecondaryButton}" Margin="0"
+                        ToolTip="Відвантаження товару зі складу"/>
+            </StackPanel>
+            <StackPanel>
+                <TextBlock Text="Складські операції" FontSize="18" FontWeight="SemiBold"/>
+                <TextBlock Text="{Binding RoleHint}" Foreground="{DynamicResource MutedTextBrush}"
+                           TextWrapping="Wrap" Margin="0,3,0,0"/>
+            </StackPanel>
+        </DockPanel>
+
+        <!-- filters -->
+        <Border Grid.Row="1" Padding="12" Margin="0,0,0,12" Background="White"
+                BorderBrush="{DynamicResource BorderBrushLight}" BorderThickness="1" CornerRadius="9">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="150"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="140"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="Пошук:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                         ToolTip="Номер накладної, назва або код контрагента"/>
+                <TextBlock Grid.Row="0" Grid.Column="2" Text="Тип:" VerticalAlignment="Center" Margin="14,0,8,0"/>
+                <ComboBox Grid.Row="0" Grid.Column="3" ItemsSource="{Binding TypeFilters}" DisplayMemberPath="Name"
+                          SelectedItem="{Binding SelectedType}" MinHeight="30"/>
+                <TextBlock Grid.Row="0" Grid.Column="4" Text="Стан:" VerticalAlignment="Center" Margin="14,0,8,0"/>
+                <ComboBox Grid.Row="0" Grid.Column="5" ItemsSource="{Binding StatusFilters}" DisplayMemberPath="Name"
+                          SelectedItem="{Binding SelectedStatus}" MinHeight="30"/>
+
+                <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="6" Orientation="Horizontal" Margin="0,10,0,0">
+                    <TextBlock Text="Дата з:" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <DatePicker SelectedDate="{Binding DateFrom, Mode=TwoWay}" Width="135"/>
+                    <TextBlock Text="по:" VerticalAlignment="Center" Margin="12,0,8,0"/>
+                    <DatePicker SelectedDate="{Binding DateTo, Mode=TwoWay}" Width="135" Margin="0,0,14,0"/>
+                    <Button Content="Скинути фільтри" Command="{Binding ClearFiltersCommand}"
+                            Style="{StaticResource SecondaryButton}"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- invoices table -->
+        <Border Grid.Row="2" Background="White" BorderBrush="{DynamicResource BorderBrushLight}"
+                BorderThickness="1" CornerRadius="9">
+            <Grid>
+                <DataGrid ItemsSource="{Binding InvoicesView}" SelectedItem="{Binding SelectedInvoice, Mode=TwoWay}"
+                          BorderThickness="0">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Номер" Binding="{Binding Number}" Width="95"/>
+                        <DataGridTextColumn Header="Дата" Binding="{Binding DateText}" Width="95"/>
+                        <DataGridTextColumn Header="Тип" Binding="{Binding TypeDisplay}" Width="110"/>
+                        <DataGridTextColumn Header="Контрагент" Binding="{Binding CounterpartyName}" Width="2*" MinWidth="150"/>
+                        <DataGridTextColumn Header="Стан" Binding="{Binding StatusDisplay}" Width="105"
+                                            ElementStyle="{StaticResource StatusCellText}"/>
+                        <DataGridTextColumn Header="Одиниць" Binding="{Binding TotalQuantity}" Width="85"/>
+                        <DataGridTextColumn Header="Сума, грн" Binding="{Binding TotalSum, StringFormat={}{0:N2}}" Width="115"/>
+                        <DataGridTextColumn Header="Створив" Binding="{Binding CreatedBy}" Width="*" MinWidth="90"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+                <TextBlock Text="Накладних ще немає. Створіть першу прибуткову накладну."
+                           Foreground="Gray" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"
+                           IsHitTestVisible="False"
+                           Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}"/>
+            </Grid>
+        </Border>
+
+        <!-- lines of the selected invoice and actions -->
+        <Border Grid.Row="3" Padding="12" Margin="0,12,0,0" Background="White"
+                BorderBrush="{DynamicResource BorderBrushLight}" BorderThickness="1" CornerRadius="9">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="{Binding DetailsText}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                    <DataGrid ItemsSource="{Binding SelectedItems}" Height="150"
+                              Visibility="{Binding HasSelection, Converter={StaticResource BoolToVis}}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Артикул" Binding="{Binding Article}" Width="100"/>
+                            <DataGridTextColumn Header="Товар" Binding="{Binding ProductName}" Width="2*"/>
+                            <DataGridTextColumn Header="Кількість" Binding="{Binding Quantity}" Width="90"/>
+                            <DataGridTextColumn Header="Ціна, грн" Binding="{Binding Price, StringFormat={}{0:N2}}" Width="110"/>
+                            <DataGridTextColumn Header="Сума, грн" Binding="{Binding Total, StringFormat={}{0:N2}}" Width="120"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Margin="14,0,0,0" Width="150" VerticalAlignment="Top">
+                    <Button Content="Провести" Command="{Binding PostCommand}" Margin="0,0,0,8"
+                            Visibility="{Binding CanPost, Converter={StaticResource BoolToVis}}"
+                            ToolTip="Змінити залишки товарів відповідно до накладної"/>
+                    <Button Content="Скасувати" Command="{Binding CancelInvoiceCommand}" Margin="0,0,0,8"
+                            Style="{StaticResource SecondaryButton}"
+                            Visibility="{Binding CanCancel, Converter={StaticResource BoolToVis}}"
+                            ToolTip="Повернути залишки до стану перед проведенням"/>
+                    <Button Content="Видалити" Command="{Binding DeleteCommand}" Margin="0"
+                            Style="{StaticResource DangerButton}"
+                            Visibility="{Binding CanDelete, Converter={StaticResource BoolToVis}}"
+                            ToolTip="Видалити чернетку або скасовану накладну"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <DockPanel Grid.Row="4" Margin="0,10,0,0">
+            <TextBlock DockPanel.Dock="Right" Text="{Binding StatusText}" Foreground="{StaticResource SuccessBrush}"/>
+            <TextBlock Text="{Binding CountText}" Foreground="Gray"/>
+        </DockPanel>
+    </Grid>
+</UserControl>
